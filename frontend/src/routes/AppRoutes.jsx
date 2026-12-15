@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 
 import { Routes, Route, Navigate } from 'react-router-dom';
 
@@ -37,4 +38,15 @@ export default function AppRoutes() {
             <Route path="*" element={<Navigate to="/" />} />
         </Routes>
     );
+=======
+import { Routes, Route } from 'react-router-dom';
+import Home from '../pages/Home.jsx';
+
+export default function AppRoutes() {
+  return (
+    <Routes>
+      <Route path="/" element={<Home />} />
+    </Routes>
+  );
+>>>>>>> e30141b0f7c02f6652414434839d0e2af900159f
 }
