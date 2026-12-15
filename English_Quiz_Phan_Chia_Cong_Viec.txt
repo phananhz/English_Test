@@ -1,0 +1,231 @@
+DỰ ÁN NHÓM: ENGLISH QUIZ
+Website ôn luyện trắc nghiệm tiếng Anh
+============================================================
+
+1. TỔNG QUAN DỰ ÁN
+
+- Số lượng thành viên: 3.
+- Vai trò trong hệ thống: Admin và User.
+- Phân chia module: Authentication & Authorization, Admin, User.
+- Mục tiêu: Xây dựng website trắc nghiệm tiếng Anh, cho phép Admin
+  quản lý đề thi, câu hỏi; User làm bài, xem kết quả và lịch sử thi.
+- Phạm vi: Code đơn giản, vừa đủ đáp ứng yêu cầu của giảng viên.
+- Mỗi thành viên phụ trách cả Frontend và Backend của module mình.
+
+2. CÔNG NGHỆ SỬ DỤNG
+
+- Frontend: ReactJS, Bootstrap 5, React Router, Axios.
+- Backend: Node.js, ExpressJS.
+- Database: MongoDB, Mongoose.
+- Authentication: JWT (Access Token).
+- Authorization: Role-based (admin, user).
+- Password hashing: bcrypt.
+- Kiểm thử API: Postman.
+- Quản lý mã nguồn: Git/GitHub.
+
+============================================================
+3. THÀNH VIÊN 1 - AUTHENTICATION & AUTHORIZATION
+============================================================
+
+3.1. Công việc
+
+- Khởi tạo cấu trúc chung của Frontend và Backend.
+- Cấu hình kết nối MongoDB và biến môi trường (.env).
+- Xây dựng chức năng đăng ký tài khoản.
+- Xây dựng chức năng đăng nhập bằng JWT.
+- Xây dựng chức năng đăng xuất.
+- Hash mật khẩu bằng bcrypt trước khi lưu database.
+- Kiểm tra thông tin đăng ký và tài khoản trùng lặp.
+- Phân quyền Admin và User.
+- Xây dựng middleware verifyToken để xác thực JWT.
+- Xây dựng middleware isAdmin để kiểm tra quyền Admin.
+- Xây dựng Protected Route trên Frontend.
+- Cấu hình Axios gửi JWT qua Authorization: Bearer <token>.
+- Điều hướng sau đăng nhập theo role: Admin vào trang quản lý,
+  User vào trang chủ danh sách đề thi.
+- Tạo tài khoản Admin mẫu để kiểm thử và demo.
+
+3.2. Các trang giao diện cần xây dựng (2 trang)
+
+- Trang đăng nhập: /login
+- Trang đăng ký: /register
+
+3.3. API phụ trách (2 API)
+
+POST   /api/auth/register       Đăng ký tài khoản
+POST   /api/auth/login          Đăng nhập và trả về JWT
+
+3.4. Database phụ trách
+
+Collection: users
+- _id
+- username
+- password (đã hash)
+- role (admin hoặc user)
+
+3.5. Git Branch: feature/auth
+
+============================================================
+4. THÀNH VIÊN 2 - ADMIN
+============================================================
+
+4.1. Công việc
+
+A. Quản lý đề thi
+- Hiển thị danh sách đề thi.
+- Thêm đề thi.
+- Sửa thông tin đề thi.
+- Xóa đề thi và xử lý các câu hỏi liên quan.
+
+B. Quản lý câu hỏi
+- Hiển thị danh sách câu hỏi.
+- Thêm câu hỏi mới vào đề thi.
+- Sửa nội dung câu hỏi và đáp án.
+- Xóa câu hỏi.
+- Tìm kiếm câu hỏi theo nội dung.
+- Lọc câu hỏi theo đề thi.
+- Kiểm tra dữ liệu nhập và xác nhận trước khi xóa.
+
+Mỗi câu hỏi gồm nội dung, 4 lựa chọn A, B, C, D,
+1 đáp án đúng và đề thi chứa câu hỏi.
+
+4.2. Các trang giao diện cần xây dựng (6 trang)
+
+- Danh sách đề thi:   /admin/exams
+- Thêm đề thi:        /admin/exams/add
+- Sửa đề thi:         /admin/exams/edit/:id
+- Danh sách câu hỏi:  /admin/questions
+- Thêm câu hỏi:       /admin/questions/add
+- Sửa câu hỏi:        /admin/questions/edit/:id
+
+Có thể tái sử dụng cùng component Form cho trang thêm và sửa.
+
+4.3. API phụ trách (8 API)
+
+GET    /api/admin/exams           Danh sách đề thi
+POST   /api/admin/exams           Thêm đề thi
+PUT    /api/admin/exams/:id       Sửa đề thi
+DELETE /api/admin/exams/:id       Xóa đề thi
+GET    /api/admin/questions       Danh sách câu hỏi
+POST   /api/admin/questions       Thêm câu hỏi
+PUT    /api/admin/questions/:id   Sửa câu hỏi
+DELETE /api/admin/questions/:id   Xóa câu hỏi
+
+Lưu ý: Các API Admin phải sử dụng verifyToken và isAdmin.
+API danh sách có thể cung cấp dữ liệu cho form sửa.
+
+4.4. Database phụ trách
+
+Collection: exams
+- _id
+- title
+- description
+
+Collection: questions
+- _id
+- examId (tham chiếu exams)
+- content
+- options (mảng gồm 4 lựa chọn)
+- correctAnswer (chỉ số đáp án đúng: 0, 1, 2 hoặc 3)
+
+4.5. Git Branch: feature/admin
+
+============================================================
+5. THÀNH VIÊN 3 - USER
+============================================================
+
+5.1. Công việc
+
+A. Danh sách đề thi
+- Hiển thị tên, mô tả và số lượng câu hỏi của từng đề thi.
+- Cho phép người dùng chọn đề thi để làm bài.
+
+B. Làm bài thi
+- Hiển thị câu hỏi và 4 lựa chọn A, B, C, D.
+- Cho phép chọn và thay đổi đáp án.
+- Cho phép chuyển câu trước, câu tiếp theo.
+- Nộp bài thi.
+
+C. Chấm điểm và kết quả thi
+- Backend kiểm tra đáp án và chấm điểm tự động.
+- Tính số câu đúng, sai, chưa trả lời và điểm theo thang 10.
+- Lưu kết quả thi vào MongoDB.
+- Hiển thị kết quả và đáp án đúng của từng câu.
+
+D. Lịch sử thi
+- Hiển thị danh sách các bài thi của người dùng.
+- Hiển thị tên đề thi, ngày thi, số câu đúng và điểm.
+- Cho phép xem lại chi tiết kết quả của từng bài thi.
+
+5.2. Các trang giao diện cần xây dựng (4 trang)
+
+- Trang chủ - Danh sách đề thi: /
+- Trang làm bài thi:             /exam/:id
+- Trang kết quả thi:             /result/:id
+- Trang lịch sử thi:             /history
+
+Tái sử dụng trang kết quả thi khi xem chi tiết từ lịch sử thi.
+
+5.3. API phụ trách (5 API)
+
+GET    /api/exams          Danh sách đề thi
+GET    /api/exams/:id      Lấy đề thi và câu hỏi để làm bài
+POST   /api/results        Nộp bài và chấm điểm
+GET    /api/results        Lịch sử thi cá nhân
+GET    /api/results/:id    Chi tiết kết quả thi
+
+Lưu ý:
+- API lấy đề thi để làm bài không được trả về correctAnswer.
+- Backend tự xác định userId từ JWT, không lấy từ dữ liệu User gửi lên.
+- Backend kiểm tra câu hỏi thuộc đề thi và không chấm trùng câu hỏi.
+- User chỉ được truy cập kết quả thi của chính mình.
+- Không cho phép Frontend tự gửi điểm số để lưu database.
+
+5.4. Database phụ trách
+
+Collection: results
+- _id
+- userId (tham chiếu users)
+- examId (tham chiếu exams)
+- examTitle (tên đề thi tại thời điểm nộp bài)
+- answers (lưu nội dung câu hỏi, lựa chọn, đáp án User chọn,
+  đáp án đúng và kết quả tại thời điểm chấm bài)
+- totalQuestions
+- correctCount
+- score
+- submittedAt
+
+Lưu bản sao nội dung đề thi và câu hỏi trong kết quả để việc Admin
+sửa hoặc xóa dữ liệu không làm mất lịch sử thi đã lưu.
+
+Công thức điểm: (Số câu đúng / Tổng số câu hỏi) x 10.
+Không cho phép nộp đề thi không có câu hỏi.
+
+5.5. Git Branch: feature/user
+
+============================================================
+6. THỐNG NHẤT CHUNG TRƯỚC KHI CODE
+============================================================
+
+- Thống nhất database schema, API endpoint và cấu trúc JSON.
+- Sử dụng chung 4 collections: users, exams, questions, results.
+- Tài khoản đăng ký mặc định có role user; không cho tự chọn admin.
+- JWT chứa userId và role; thời hạn đề xuất 1 ngày.
+- Không cần Refresh Token; hết hạn thì đăng nhập lại.
+- Sử dụng JavaScript, không cần TypeScript, Redux hay Microservices.
+- Mỗi thành viên code trên branch riêng; merge vào main sau kiểm thử.
+- Cùng kiểm thử luồng Admin tạo đề -> User làm bài -> Backend chấm
+  điểm -> Lưu kết quả -> User xem lịch sử.
+
+7. TỔNG KẾT
+
+Thành viên 1: Authentication & Authorization - 2 trang, 2 API.
+Thành viên 2: Admin                         - 6 trang, 8 API.
+Thành viên 3: User                          - 4 trang, 5 API.
+
+Tổng cộng: 3 thành viên, 2 role, 4 collections, 12 trang giao diện,
+15 API endpoints và 2 middleware xác thực/phân quyền chính.
+
+Không cần xây dựng Dashboard Admin, quản lý tài khoản người dùng,
+AI tạo câu hỏi, đồng hồ đếm ngược, bảng xếp hạng, OTP, quên mật khẩu,
+đăng nhập Google hoặc các tính năng ngoài phạm vi đề bài.
