@@ -12,6 +12,10 @@ import StudentExams from '../pages/student/StudentExams.jsx';
 import TakeExam from '../pages/student/TakeExam.jsx';
 import ExamHistory from '../pages/student/ExamHistory.jsx';
 import ExamResult from '../pages/student/ExamResult.jsx';
+import VocabList from '../pages/vocab/VocabList.jsx';
+import VocabForm from '../pages/vocab/VocabForm.jsx';
+import VocabLearn from '../pages/vocab/VocabLearn.jsx';
+import VocabQuiz from '../pages/vocab/VocabQuiz.jsx';
 
 export default function AppRoutes() {
     return (
@@ -43,6 +47,12 @@ export default function AppRoutes() {
             <Route path="/admin/questions" element={<QuestionList />} />
             <Route path="/admin/questions/add" element={<QuestionForm />} />
             <Route path="/admin/questions/edit/:id" element={<QuestionForm />} />
+
+            <Route path="/vocab" element={<VocabList />} />
+            <Route path="/vocab/add" element={<VocabForm />} />
+            <Route path="/vocab/edit/:id" element={<VocabForm />} />
+            <Route path="/vocab/:id/learn" element={<VocabLearn />} />
+            <Route path="/vocab/:id/quiz" element={<VocabQuiz />} />
 
             <Route path="*" element={<Navigate to="/" />} />
         </Routes>
