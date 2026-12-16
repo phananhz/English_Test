@@ -4,18 +4,29 @@ import useQuizData from '../student/useQuizData';
 import shuffle from '../../utils/shuffle';
 import '../../styles/vocab.css';
 
-// Mỗi câu: 1 thuật ngữ, tối đa 4 định nghĩa (1 đúng, còn lại lấy từ thẻ khác)
+// Tạo câu hỏi trắc nghiệm: mỗi câu hỏi 1 thuật ngữ, có tối đa 4 đáp án.
+// 1 đáp án đúng là nghĩa của thẻ đó, các đáp án sai lấy nghĩa của thẻ khác.
 const makeQuestions = (cards) => {
-    const definitions = [...new Set(cards.map(card => card.definition))];
+    // Lấy danh sách nghĩa, bỏ nghĩa trùng nhau
+    const allDefinitions = [];
+    for (const card of cards) {
+        if (!allDefinitions.includes(card.definition)) {
+            allDefinitions.push(card.definition);
+        }
+    }
 
-    return shuffle(cards).map(card => ({
-        term: card.term,
-        answer: card.definition,
-        options: shuffle([
-            card.definition,
-            ...shuffle(definitions.filter(d => d !== card.definition)).slice(0, 3)
-        ])
-    }));
+    const questions = [];
+    for (const card of shuffle(cards)) {
+        const wrongDefinitions = allDefinitions.filter(d => d !== card.definition);
+        const threeWrong = shuffle(wrongDefinitions).slice(0, 3);
+
+        questions.push({
+            term: card.term,
+            answer: card.definition,
+            options: shuffle([card.definition, ...threeWrong])
+        });
+    }
+    return questions;
 };
 
 export default function VocabQuiz() {
@@ -23,9 +34,9 @@ export default function VocabQuiz() {
     const { data: set, error } = useQuizData(`/vocab-sets/${id}`);
 
     const [questions, setQuestions] = useState([]);
-    const [index, setIndex] = useState(0);
-    const [picked, setPicked] = useState(null);
-    const [wrong, setWrong] = useState([]);
+    const [index, setIndex] = useState(0);      // đang ở câu thứ mấy
+    const [picked, setPicked] = useState(null); // đáp án đã chọn ở câu này (null = chưa chọn)
+    const [wrong, setWrong] = useState([]);     // các câu trả lời sai
 
     const start = (cards) => {
         setQuestions(makeQuestions(cards));
@@ -34,14 +45,17 @@ export default function VocabQuiz() {
         setWrong([]);
     };
 
+    // Tải xong học phần thì tạo câu hỏi
     useEffect(() => {
         if (set) start(set.cards);
     }, [set]);
 
     const pick = (option) => {
-        if (picked !== null) return;
+        if (picked !== null) return; // mỗi câu chỉ chọn 1 lần
         setPicked(option);
-        if (option !== questions[index].answer) setWrong([...wrong, questions[index]]);
+        if (option !== questions[index].answer) {
+            setWrong([...wrong, questions[index]]);
+        }
     };
 
     const next = () => {
@@ -49,10 +63,22 @@ export default function VocabQuiz() {
         setPicked(null);
     };
 
-    if (error) return <div className="vocab-container"><p className="error-message" role="alert">{error}</p></div>;
-    if (!set || questions.length === 0) return <div className="vocab-container">Đang tải...</div>;
+    // Màu của đáp án sau khi đã chọn: đúng tô xanh, đáp án mình chọn sai tô đỏ
+    const getOptionClass = (option, question) => {
+        if (picked === null) return 'quiz-option';
+        if (option === question.answer) return 'quiz-option correct';
+        if (option === picked) return 'quiz-option wrong';
+        return 'quiz-option';
+    };
 
-    const question = questions[index];
+    if (error) {
+        return <div className="vocab-container"><p className="error-message" role="alert">{error}</p></div>;
+    }
+    if (!set || questions.length === 0) {
+        return <div className="vocab-container">Đang tải...</div>;
+    }
+
+    const question = questions[index]; // undefined khi đã làm hết câu
 
     return (
         <div className="vocab-container">
@@ -67,22 +93,17 @@ export default function VocabQuiz() {
                     <h2>{question.term}</h2>
 
                     <div className="quiz-options">
-                        {question.options.map(option => {
-                            const state = picked === null ? ''
-                                : option === question.answer ? ' correct'
-                                    : option === picked ? ' wrong' : '';
-                            return (
-                                <button
-                                    type="button"
-                                    key={option}
-                                    className={`quiz-option${state}`}
-                                    disabled={picked !== null}
-                                    onClick={() => pick(option)}
-                                >
-                                    {option}
-                                </button>
-                            );
-                        })}
+                        {question.options.map(option => (
+                            <button
+                                type="button"
+                                key={option}
+                                className={getOptionClass(option, question)}
+                                disabled={picked !== null}
+                                onClick={() => pick(option)}
+                            >
+                                {option}
+                            </button>
+                        ))}
                     </div>
 
                     {picked !== null && (

@@ -1,7 +1,8 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 
 import Home from '../pages/Home.jsx';
-import AuthPage from '../pages/auth/AuthPage.jsx';
+import LoginPage from '../pages/auth/LoginPage.jsx';
+import RegisterPage from '../pages/auth/RegisterPage.jsx';
 import ProtectedRoute from '../components/common/ProtectedRoute.jsx';
 
 import ExamList from '../pages/admin/ExamList.jsx';
@@ -23,8 +24,8 @@ export default function AppRoutes() {
     return (
         <Routes>
             <Route path="/" element={<Home />} />
-            <Route path="/login" element={<AuthPage />} />
-            <Route path="/register" element={<AuthPage isRegister />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
             <Route path="/student" element={<StudentExams />} />
 
             <Route element={<ProtectedRoute role="user" />}>

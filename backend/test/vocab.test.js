@@ -37,6 +37,8 @@ test('vocab sets: user chỉ học, admin mới được tạo, sửa, xóa', as
         const id = body.set._id;
 
         assert.equal((await call('POST', '/', admin, { title: 'x', cards: [cards[0]] }))[0], 400);
+        const tooMany = Array.from({ length: 21 }, (_, i) => ({ term: `t${i}`, definition: `d${i}` }));
+        assert.equal((await call('POST', '/', admin, { title: 'x', cards: tooMany }))[0], 400, 'tối đa 20 thẻ');
         assert.equal((await call('GET', '/', user))[1][0].cardCount, 2);
         assert.equal((await call('GET', `/${id}`, user))[0], 200);
         assert.equal((await call('PUT', `/${id}`, user, { title: 'hack', cards }))[0], 403);
