@@ -21,7 +21,9 @@ const createQuestion = async (req, res) => {
     try {
         const { examId, content, options, correctAnswer } = req.body;
 
-        const exam = await Exam.findById(examId);
+        const exam = await Exam.findOne({
+            _id: examId
+        });
 
         if (!exam) {
             return res.status(404).json({
@@ -36,7 +38,12 @@ const createQuestion = async (req, res) => {
             correctAnswer
         });
 
-        await question.save();
+        await Question.insertOne({
+            examId: examId,
+            content: content,
+            options: options,
+            correctAnswer: correctAnswer
+        });
 
         res.status(201).json({
             message: 'Add question successfully',
@@ -55,7 +62,7 @@ const updateQuestion = async (req, res) => {
         const id = req.params.id;
         const { examId, content, options, correctAnswer } = req.body;
 
-        // Kiểm tra câu hỏi tồn tại
+
         const oldQuestion = await Question.findById(id);
 
         if (!oldQuestion) {
@@ -64,7 +71,7 @@ const updateQuestion = async (req, res) => {
             });
         }
 
-   
+
         const exam = await Exam.findById(examId);
 
         if (!exam) {
@@ -73,17 +80,16 @@ const updateQuestion = async (req, res) => {
             });
         }
 
-        const question = await Question.findByIdAndUpdate(
-            id,
+
+        const question = await Question.updateOne(
+            { _id: id },
             {
-                examId,
-                content,
-                options,
-                correctAnswer
-            },
-            {
-                new: true,
-                runValidators: true
+                $set: {
+                    examId,
+                    content,
+                    options,
+                    correctAnswer
+                }
             }
         );
 
@@ -102,18 +108,20 @@ const updateQuestion = async (req, res) => {
 const deleteQuestion = async (req, res) => {
     try {
         const id = req.params.id;
+        const question = await Question.find({"_id":id});
 
-        const question = await Question.findByIdAndDelete(id);
-
-        if (!question) {
+        if (question.length === 0) {
             return res.status(404).json({
-                message: 'Question not found'
+                message: "Question not found"
             });
         }
 
+        await Question.deleteOne({ _id: id });
+
         res.status(200).json({
-            message: 'Delete question successfully'
+            message: "Delete question successfully"
         });
+
     } catch (error) {
         res.status(500).json({
             message: error.message
