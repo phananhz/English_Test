@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../services/api';
+import { getUser } from '../../utils/auth';
 import '../../styles/vocab.css';
 
 export default function VocabList() {
+    const isAdmin = getUser()?.role === 'admin';
     const [sets, setSets] = useState([]);
     const [error, setError] = useState('');
 
@@ -35,12 +37,12 @@ export default function VocabList() {
         <div className="vocab-container">
             <div className="vocab-header">
                 <h1>Học từ vựng</h1>
-                <Link to="/vocab/add" className="btn-primary">+ Tạo học phần</Link>
+                {isAdmin && <Link to="/vocab/add" className="btn-primary">+ Tạo học phần</Link>}
             </div>
 
             {error && <p className="error-message" role="alert">{error}</p>}
 
-            {sets.length === 0 && !error && <p>Bạn chưa có học phần nào.</p>}
+            {sets.length === 0 && !error && <p>Chưa có học phần nào.</p>}
 
             <div className="vocab-grid">
                 {sets.map(set => (
@@ -52,8 +54,12 @@ export default function VocabList() {
                         <div className="vocab-actions">
                             <Link to={`/vocab/${set._id}/learn`} className="btn-primary">Thẻ ghi nhớ</Link>
                             <Link to={`/vocab/${set._id}/quiz`} className="btn-primary">Kiểm tra</Link>
-                            <Link to={`/vocab/edit/${set._id}`} className="btn-edit">Sửa</Link>
-                            <button type="button" className="btn-delete" onClick={() => handleDelete(set)}>Xóa</button>
+                            {isAdmin && (
+                                <>
+                                    <Link to={`/vocab/edit/${set._id}`} className="btn-edit">Sửa</Link>
+                                    <button type="button" className="btn-delete" onClick={() => handleDelete(set)}>Xóa</button>
+                                </>
+                            )}
                         </div>
                     </div>
                 ))}

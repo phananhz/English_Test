@@ -1,16 +1,16 @@
 const mongoose = require('mongoose');
 const VocabSet = require('../model/VocabSet');
 
-// Chỉ nhận các trường được phép; userId luôn lấy từ JWT, không lấy từ body
+// Chỉ nhận các trường được phép từ body
 const pickFields = body => ({
     title: body.title,
     description: body.description,
     cards: body.cards
 });
 
-// Học phần của chính người dùng; id sai định dạng coi như không tìm thấy
-const findOwnSet = req => mongoose.isValidObjectId(req.params.id)
-    ? VocabSet.findOne({ _id: req.params.id, userId: req.user.userId })
+// id sai định dạng coi như không tìm thấy
+const findSet = req => mongoose.isValidObjectId(req.params.id)
+    ? VocabSet.findById(req.params.id)
     : null;
 
 const sendError = (res, error) => res
@@ -20,9 +20,9 @@ const sendError = (res, error) => res
 const notFound = res => res.status(404).json({ message: 'Vocab set not found' });
 
 // GET /api/vocab-sets
-const getMySets = async (req, res) => {
+const getSets = async (req, res) => {
     try {
-        const sets = await VocabSet.find({ userId: req.user.userId })
+        const sets = await VocabSet.find()
             .sort({ updatedAt: -1 })
             .lean();
 
@@ -35,7 +35,7 @@ const getMySets = async (req, res) => {
 // GET /api/vocab-sets/:id
 const getSet = async (req, res) => {
     try {
-        const set = await findOwnSet(req);
+        const set = await findSet(req);
         if (!set) return notFound(res);
 
         res.status(200).json(set);
@@ -44,10 +44,10 @@ const getSet = async (req, res) => {
     }
 };
 
-// POST /api/vocab-sets
+// POST /api/vocab-sets (admin)
 const createSet = async (req, res) => {
     try {
-        const set = await VocabSet.create({ ...pickFields(req.body), userId: req.user.userId });
+        const set = await VocabSet.create(pickFields(req.body));
 
         res.status(201).json({ message: 'Add vocab set successfully', set });
     } catch (error) {
@@ -55,10 +55,10 @@ const createSet = async (req, res) => {
     }
 };
 
-// PUT /api/vocab-sets/:id
+// PUT /api/vocab-sets/:id (admin)
 const updateSet = async (req, res) => {
     try {
-        const set = await findOwnSet(req);
+        const set = await findSet(req);
         if (!set) return notFound(res);
 
         Object.assign(set, pickFields(req.body));
@@ -70,10 +70,10 @@ const updateSet = async (req, res) => {
     }
 };
 
-// DELETE /api/vocab-sets/:id
+// DELETE /api/vocab-sets/:id (admin)
 const deleteSet = async (req, res) => {
     try {
-        const set = await findOwnSet(req);
+        const set = await findSet(req);
         if (!set) return notFound(res);
 
         await set.deleteOne();
@@ -84,4 +84,4 @@ const deleteSet = async (req, res) => {
     }
 };
 
-module.exports = { getMySets, getSet, createSet, updateSet, deleteSet };
+module.exports = { getSets, getSet, createSet, updateSet, deleteSet };

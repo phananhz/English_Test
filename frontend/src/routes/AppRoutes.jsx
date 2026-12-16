@@ -55,12 +55,12 @@ export default function AppRoutes() {
                 <Route path="/admin/questions" element={<QuestionList />} />
                 <Route path="/admin/questions/add" element={<QuestionForm />} />
                 <Route path="/admin/questions/edit/:id" element={<QuestionForm />} />
+                <Route path="/vocab/add" element={<VocabForm />} />
+                <Route path="/vocab/edit/:id" element={<VocabForm />} />
             </Route>
 
             <Route element={<ProtectedRoute />}>
                 <Route path="/vocab" element={<VocabList />} />
-                <Route path="/vocab/add" element={<VocabForm />} />
-                <Route path="/vocab/edit/:id" element={<VocabForm />} />
                 <Route path="/vocab/:id/learn" element={<VocabLearn />} />
                 <Route path="/vocab/:id/quiz" element={<VocabQuiz />} />
             </Route>
