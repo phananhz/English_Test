@@ -1,187 +1,120 @@
-
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import api from '../../services/api';
 
-export default function QuestionForm() {
+export default function ExamForm() {
     const { id } = useParams();
+
+    return <ExamEditor key={id || 'new'} id={id} />;
+}
+
+function ExamEditor({ id }) {
     const navigate = useNavigate();
-
-    const isEdit = Boolean(id);
-
-    const [exams, setExams] = useState([]);
-    const [examId, setExamId] = useState('');
-    const [content, setContent] = useState('');
-    const [options, setOptions] = useState(['', '', '', '']);
-    const [correctAnswer, setCorrectAnswer] = useState('0');
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState('');
+    const [title, setTitle] = useState('');
+    const [description, setDescription] = useState('');
+    const [loading, setLoading] = useState(Boolean(id));
+    const [saving, setSaving] = useState(false);
+    const [loadError, setLoadError] = useState('');
+    const [saveError, setSaveError] = useState('');
 
     useEffect(() => {
-        const getData = async () => {
+        if (!id) return;
+
+        const controller = new AbortController();
+
+        async function loadExam() {
             try {
-       
-                const examResponse = await api.get('/admin/exams');
-                setExams(examResponse.data);
+                const { data } = await api.get('/admin/exams', {
+                    signal: controller.signal
+                });
+                const exam = data.find(item => item._id === id);
 
-                if (isEdit) {
-                    const questionResponse = await api.get('/admin/questions');
-
-                    const question = questionResponse.data.find(
-                        item => item._id === id
-                    );
-
-                    if (!question) {
-                        setError('Question not found');
-                        return;
-                    }
-
-                    setExamId(
-                        typeof question.examId === 'object'
-                            ? question.examId._id
-                            : question.examId
-                    );
-
-                    setContent(question.content);
-                    setOptions(question.options);
-                    setCorrectAnswer(String(question.correctAnswer));
+                if (!exam) {
+                    setLoadError('Không tìm thấy đề thi.');
+                    return;
                 }
+
+                setTitle(exam.title);
+                setDescription(exam.description ?? '');
             } catch (error) {
-                setError(
-                    error.response?.data?.message || 'Cannot load data'
-                );
+                if (!controller.signal.aborted) {
+                    setLoadError(error.response?.data?.message || 'Không thể tải đề thi.');
+                }
             } finally {
-                setLoading(false);
+                if (!controller.signal.aborted) {
+                    setLoading(false);
+                }
             }
-        };
+        }
 
-        getData();
-    }, [id, isEdit]);
+        loadExam();
+        return () => controller.abort();
+    }, [id]);
 
-    const handleOptionChange = (index, value) => {
-        const newOptions = [...options];
-        newOptions[index] = value;
-        setOptions(newOptions);
-    };
+    async function handleSubmit(event) {
+        event.preventDefault();
+        setSaveError('');
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-
-        if (!examId || !content.trim()) {
-            setError('Please select an exam and enter question content');
+        const exam = { title: title.trim(), description: description.trim() };
+        if (!exam.title) {
+            setSaveError('Vui lòng nhập tên đề thi.');
             return;
         }
 
-        if (options.some(option => !option.trim())) {
-            setError('Please enter all 4 answers');
-            return;
-        }
-
-        const questionData = {
-            examId,
-            content: content.trim(),
-            options,
-            correctAnswer: Number(correctAnswer)
-        };
-
+        setSaving(true);
         try {
-            if (isEdit) {
-                await api.put(`/admin/questions/${id}`, questionData);
-                alert('Update question successfully');
+            if (id) {
+                await api.put('/admin/exams/' + id, exam);
             } else {
-                await api.post('/admin/questions', questionData);
-                alert('Add question successfully');
+                await api.post('/admin/exams', exam);
             }
-
-            navigate('/admin/questions');
+            navigate('/admin/exams');
         } catch (error) {
-            setError(
-                error.response?.data?.message || 'Save question failed'
-            );
+            setSaveError(error.response?.data?.message || 'Không thể lưu đề thi.');
+            setSaving(false);
         }
-    };
-
-    if (loading) {
-        return <div className="admin-container">Loading...</div>;
     }
 
     return (
         <div className="admin-container">
             <div className="admin-header">
-                <div>
-                    <h1>{isEdit ? 'Edit Question' : 'Add Question'}</h1>
-                    <p>Enter question and answer information</p>
-                </div>
-
-                <Link to="/admin/questions" className="btn-secondary">
-                    Back
-                </Link>
+                <h1>{id ? 'Sửa đề thi' : 'Thêm đề thi'}</h1>
+                <Link to="/admin/exams" className="btn-secondary">Quay lại</Link>
             </div>
 
-            <form className="exam-form" onSubmit={handleSubmit}>
-                {error && <p className="error-message">{error}</p>}
+            {loading && <p>Đang tải đề thi...</p>}
+            {loadError && <p className="error-message" role="alert">{loadError}</p>}
 
-                <div className="form-group">
-                    <label>Select Exam</label>
+            {!loading && !loadError && (
+                <form className="exam-form" onSubmit={handleSubmit}>
+                    {saveError && <p className="error-message" role="alert">{saveError}</p>}
 
-                    <select
-                        value={examId}
-                        onChange={(e) => setExamId(e.target.value)}
-                    >
-                        <option value="">-- Select Exam --</option>
-
-                        {exams.map(exam => (
-                            <option key={exam._id} value={exam._id}>
-                                {exam.title}
-                            </option>
-                        ))}
-                    </select>
-                </div>
-
-                <div className="form-group">
-                    <label>Question Content</label>
-
-                    <textarea
-                        value={content}
-                        onChange={(e) => setContent(e.target.value)}
-                        placeholder="Enter question content"
-                        rows="3"
-                    />
-                </div>
-
-                {options.map((option, index) => (
-                    <div className="form-group" key={index}>
-                        <label>Answer {index + 1}</label>
-
+                    <div className="form-group">
+                        <label htmlFor="exam-title">Tên đề thi</label>
                         <input
-                            type="text"
-                            value={option}
-                            onChange={(e) =>
-                                handleOptionChange(index, e.target.value)
-                            }
-                            placeholder={`Enter answer ${index + 1}`}
+                            id="exam-title"
+                            value={title}
+                            onChange={event => setTitle(event.target.value)}
+                            disabled={saving}
+                            required
                         />
                     </div>
-                ))}
 
-                <div className="form-group">
-                    <label>Correct Answer</label>
+                    <div className="form-group">
+                        <label htmlFor="exam-description">Mô tả</label>
+                        <textarea
+                            id="exam-description"
+                            value={description}
+                            onChange={event => setDescription(event.target.value)}
+                            disabled={saving}
+                        />
+                    </div>
 
-                    <select
-                        value={correctAnswer}
-                        onChange={(e) => setCorrectAnswer(e.target.value)}
-                    >
-                        <option value="0">Answer 1</option>
-                        <option value="1">Answer 2</option>
-                        <option value="2">Answer 3</option>
-                        <option value="3">Answer 4</option>
-                    </select>
-                </div>
-
-                <button type="submit" className="btn-primary">
-                    {isEdit ? 'Update Question' : 'Create Question'}
-                </button>
-            </form>
+                    <button className="btn-primary" type="submit" disabled={saving}>
+                        {saving ? 'Đang lưu...' : 'Lưu đề thi'}
+                    </button>
+                </form>
+            )}
         </div>
     );
 }

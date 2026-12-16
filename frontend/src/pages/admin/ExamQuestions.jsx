@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import api from '../../services/api';
 
@@ -11,7 +11,7 @@ export default function ExamQuestions() {
     const [questions, setQuestions] = useState([]);
     const [loading, setLoading] = useState(true);
 
-    const getData = async () => {
+    const getData = useCallback(async () => {
         try {
             const examRes = await api.get('/admin/exams');
             const questionRes = await api.get('/admin/questions');
@@ -35,11 +35,11 @@ export default function ExamQuestions() {
         } finally {
             setLoading(false);
         }
-    };
+    }, [id]);
 
     useEffect(() => {
         getData();
-    }, [id]);
+    }, [getData]);
 
     const handleDelete = async (questionId) => {
         if (!window.confirm('Bạn có chắc muốn xóa câu hỏi này?')) {
