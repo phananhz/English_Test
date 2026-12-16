@@ -38,71 +38,67 @@ export default function ExamList() {
 
     return (
         <div className="admin-container">
-            <div className="admin-header">
-                <h2>Quản lý bài thi</h2>
-
-                <button
-                    className="btn-primary"
-                    onClick={() => navigate('/admin/exams/add')}
-                >
-                    + Thêm Exam
-                </button>
-            </div>
-
-            {exams.length === 0 ? (
-                <p>Chưa có bài thi nào.</p>
-            ) : (
+            <div className="table-container">
                 <table className="admin-table">
+                    <caption className="exam-table-caption">
+                        <div className="admin-header">
+                            <h2>Quản lý đề thi</h2>
+                            <button
+                                type="button"
+                                className="btn-primary"
+                                onClick={() => navigate('/admin/exams/add')}
+                            >
+                                + Thêm đề thi
+                            </button>
+                        </div>
+                    </caption>
                     <thead>
                         <tr>
-                            <th>STT</th>
-                            <th>Tên bài thi</th>
-                            <th>Mô tả</th>
-                            <th>Thao tác</th>
+                            <th scope="col">STT</th>
+                            <th scope="col">Tên đề thi</th>
+                            <th scope="col">Mô tả</th>
+                            <th scope="col">Thao tác</th>
                         </tr>
                     </thead>
-
                     <tbody>
+                        {exams.length === 0 && (
+                            <tr><td colSpan={4}>Chưa có đề thi nào.</td></tr>
+                        )}
                         {exams.map((exam, index) => (
                             <tr key={exam._id}>
                                 <td>{index + 1}</td>
                                 <td>{exam.title}</td>
                                 <td>{exam.description}</td>
                                 <td>
-                                    <button
-                                        className="btn-primary"
-                                        onClick={() =>
-                                            navigate(
-                                                `/admin/exams/${exam._id}/questions`
-                                            )
-                                        }
-                                    >
-                                        Xem câu hỏi
-                                    </button>
-
-                                    <button
-                                        className="btn-edit"
-                                        onClick={() =>
-                                            navigate(
-                                                `/admin/exams/edit/${exam._id}`
-                                            )
-                                        }
-                                    >
-                                        Sửa
-                                    </button>
-
-                                    <button
-                                        className="btn-delete"
-                                        onClick={() => handleDelete(exam._id)}
-                                    >
-                                        Xóa
-                                    </button>
+                                    <div className="action-buttons exam-table-actions">
+                                        <button
+                                            type="button"
+                                            className="btn-primary"
+                                            onClick={() => navigate('/admin/exams/' + exam._id + '/questions')}
+                                        >
+                                            Xem câu hỏi
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className="btn-edit"
+                                            onClick={() => navigate('/admin/exams/edit/' + exam._id)}
+                                        >
+                                            Sửa
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className="btn-delete"
+                                            onClick={() => handleDelete(exam._id)}
+                                        >
+                                            Xóa
+                                        </button>
+                                    </div>
                                 </td>
                             </tr>
                         ))}
                     </tbody>
                 </table>
-            )}
+            </div>
         </div>
     );
 }

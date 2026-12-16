@@ -60,6 +60,29 @@ body {
     gap: 8px;
 }
 
+.exam-table-caption {
+    padding: 16px;
+    text-align: left;
+}
+
+.exam-table-caption .admin-header {
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 0;
+}
+
+.exam-table-caption h2 {
+    margin: 0;
+}
+
+.exam-table-actions {
+    flex-wrap: wrap;
+}
+
+.exam-table-actions button {
+    white-space: nowrap;
+}
+
 .btn-primary,
 .btn-secondary,
 .btn-edit,

@@ -23,7 +23,8 @@ export default function Header() {
                 <Link to="/">English Quiz</Link>
                 {isAdmin && <Link to="/admin/exams">Quản lý đề thi</Link>}
                 {isStudent && <Link to="/student">Đề thi</Link>}
-                {user && <Link to="/vocab">Học từ vựng</Link>}
+                {isAdmin && <Link to="/vocab">Quản lý từ vựng</Link>}
+                {isStudent && <Link to="/vocab">Học từ vựng</Link>}
             </nav>
 
             {user ? (

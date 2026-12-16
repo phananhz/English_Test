@@ -21,8 +21,8 @@ export function logout() {
     localStorage.removeItem('user');
 }
 
-// Trang chuyển tới sau khi đăng nhập: admin vào trang quản lý, user vào danh sách đề
+// Admin về trang chủ, học viên vào danh sách đề.
 export function homeOf(user) {
-    if (user && user.role === 'admin') return '/admin/exams';
+    if (user && user.role === 'admin') return '/';
     return '/student';
 }

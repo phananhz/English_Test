@@ -1,0 +1,112 @@
+.quiz-home {
+    margin-top: clamp(24px, 4vw, 48px);
+}
+
+.quiz-home-intro {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: clamp(24px, 4vw, 48px);
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: #fff;
+    color: #333;
+}
+
+.quiz-home-intro h1 {
+    margin: 0 0 10px;
+    font-size: clamp(26px, 4vw, 42px);
+    line-height: 1.15;
+}
+
+.quiz-home-intro p {
+    margin: 0;
+    color: #555;
+    line-height: 1.55;
+}
+
+.quiz-home-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.quiz-home-actions a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 10px 16px;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.quiz-home-primary {
+    background: #2563eb;
+    color: #fff;
+}
+
+.quiz-home-primary:hover {
+    background: #1d4ed8;
+}
+
+.quiz-home-actions .quiz-home-secondary {
+    border-color: #ddd;
+    color: #333;
+}
+
+.quiz-home-secondary:hover {
+    background: #f0f2f5;
+}
+
+.quiz-home-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 18px;
+    margin-top: 22px;
+}
+
+.quiz-home-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 24px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: #fff;
+    color: #333;
+}
+
+.quiz-home-card h2 {
+    margin: 0 0 8px;
+    font-size: 21px;
+}
+
+.quiz-home-card p {
+    margin: 0 0 22px;
+    color: #555;
+    line-height: 1.55;
+}
+
+.quiz-home-card a {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    min-height: 44px;
+    margin-top: auto;
+    color: #1d4ed8;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.quiz-home-card a:hover {
+    text-decoration: underline;
+}
+
+.quiz-home a:focus-visible {
+    outline: 3px solid #2563eb;
+    outline-offset: 4px;
+}

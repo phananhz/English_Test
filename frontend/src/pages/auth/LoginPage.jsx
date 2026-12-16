@@ -35,9 +35,12 @@ export default function LoginPage() {
             const response = await api.post('/auth/login', { username: username.trim(), password });
             saveLogin(response.data);
 
-            // Quay lại trang đang muốn vào trước khi bị bắt đăng nhập, nếu không có thì về trang chính
-            const from = location.state ? location.state.from : null;
-            navigate(from || homeOf(response.data.user), { replace: true });
+            const loggedInUser = response.data.user;
+            const from = location.state?.from;
+            const destination = loggedInUser.role === 'admin'
+                ? homeOf(loggedInUser)
+                : from || homeOf(loggedInUser);
+            navigate(destination, { replace: true });
         } catch (err) {
             setError(err.response?.data?.message || 'Có lỗi xảy ra, vui lòng thử lại');
             setSending(false);

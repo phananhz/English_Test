@@ -2,10 +2,10 @@ ENGLISH QUIZ - MONGODB
 Database: english_quiz
 
 1. Khởi tạo dữ liệu demo:
-   mongosh "mongodb://127.0.0.1:27017" --file init-db.js
-   Hoặc mở mongosh rồi dùng load("C:/duong-dan/init-db.js").
-   Script không xóa/ghi đè dữ liệu; bỏ qua seed nếu một collection đã có dữ liệu.
-   Chỉ chạy với database demo. Nếu seed dở dang, kiểm tra dữ liệu trước khi xử lý.
+   Từ thư mục backend, chạy: node seed/init-db.js
+   Script dùng MONGO_URI trong backend/.env. Chỉ chạy với database demo.
+   Chạy lại chỉ bổ sung bản ghi mẫu còn thiếu, giữ nguyên các bản ghi đã có.
+   Script không tạo hoặc sửa tài khoản. Kết quả mẫu chỉ được thêm nếu đã có tài khoản student với role user.
 
 2. Kiểm tra:
    use english_quiz
@@ -14,8 +14,9 @@ Database: english_quiz
    db.exams.find()
    db.questions.find()
    db.results.find()
+   db.vocabsets.find()
 
-3. Tài khoản DEMO (đổi mật khẩu hoặc bỏ seed khi triển khai thật):
+3. Tài khoản từ seed cũ, nếu database đã có sẵn:
    admin / Admin@123
    student / User@123
    Password đã hash bcrypt cost 10.
@@ -48,4 +49,4 @@ Database: english_quiz
    MongoDB không tự enforce foreign key. Các kiểm tra liên collection và tính điểm
    thuộc controller; model chỉ kiểm tra kiểu dữ liệu và giới hạn đơn giản.
 
-6. Dữ liệu demo: 2 users, 3 exams, 30 questions, 2 results.
+6. Dữ liệu demo: 8 đề thi, 80 câu hỏi, 6 học phần từ vựng và tối đa 7 kết quả mẫu.
