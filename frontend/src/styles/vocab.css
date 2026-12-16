@@ -1,0 +1,37 @@
+/* Học từ vựng; dùng lại .btn-*, .form-group, .error-message trong index.css */
+.vocab-container { max-width: 900px; margin: 40px auto; padding: 0 24px; }
+.vocab-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 24px; }
+.vocab-header h1 { margin: 0; font-size: 28px; }
+.vocab-muted { color: #666; }
+.vocab-center { text-align: center; justify-content: center; }
+
+.vocab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.vocab-card { background: white; border-radius: 8px; padding: 20px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); }
+.vocab-card h2 { margin: 0 0 8px; font-size: 20px; }
+.vocab-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
+
+.vocab-form { padding: 24px; background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); }
+.vocab-row { display: grid; grid-template-columns: 28px 1fr 1fr auto; gap: 8px; align-items: center; margin-bottom: 10px; }
+.vocab-row input { padding: 10px; border: 1px solid #ccc; border-radius: 5px; font: inherit; }
+.vocab-row button:disabled, .form-actions button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.flashcard {
+    display: flex; align-items: center; justify-content: center;
+    width: 100%; min-height: 260px; padding: 24px;
+    background: white; border: 2px solid #e5e7eb; border-radius: 12px;
+    font: inherit; font-size: 28px; text-align: center; cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+.flashcard.flipped { background: #eff6ff; border-color: #2563eb; font-size: 22px; }
+.flashcard:focus-visible, .quiz-option:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+
+.quiz-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 16px; }
+.quiz-option { padding: 14px; background: white; border: 2px solid #e5e7eb; border-radius: 8px; font: inherit; text-align: left; cursor: pointer; }
+.quiz-option:disabled { cursor: default; color: inherit; }
+.quiz-option.correct { border-color: #16a34a; background: #f0fdf4; }
+.quiz-option.wrong { border-color: #dc2626; background: #fef2f2; }
+
+@media (max-width: 600px) {
+    .vocab-row { grid-template-columns: 1fr auto; }
+    .vocab-row span { display: none; }
+}
