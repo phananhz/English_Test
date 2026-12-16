@@ -1,5 +1,3 @@
-<<<<<<< HEAD
-
 import { Routes, Route, Navigate } from 'react-router-dom';
 
 import Home from '../pages/Home.jsx';
@@ -8,18 +6,25 @@ import ExamList from '../pages/admin/ExamList.jsx';
 import ExamForm from '../pages/admin/ExamForm.jsx';
 import ExamQuestions from '../pages/admin/ExamQuestions.jsx';
 import ExamQuestionForm from '../pages/admin/ExamQuestionForm.jsx';
+import QuestionList from '../pages/admin/QuestionList.jsx';
+import QuestionForm from '../pages/admin/QuestionForm.jsx';
+import StudentExams from '../pages/student/StudentExams.jsx';
+import TakeExam from '../pages/student/TakeExam.jsx';
+import ExamHistory from '../pages/student/ExamHistory.jsx';
+import ExamResult from '../pages/student/ExamResult.jsx';
 
 export default function AppRoutes() {
     return (
         <Routes>
             <Route path="/" element={<Home />} />
+            <Route path="/student" element={<StudentExams />} />
+            <Route path="/exam/:id" element={<TakeExam />} />
+            <Route path="/history" element={<ExamHistory />} />
+            <Route path="/result/:id" element={<ExamResult />} />
 
-            {/* Exam */}
             <Route path="/admin/exams" element={<ExamList />} />
             <Route path="/admin/exams/add" element={<ExamForm />} />
             <Route path="/admin/exams/edit/:id" element={<ExamForm />} />
-
-
             <Route
                 path="/admin/exams/:id/questions"
                 element={<ExamQuestions />}
@@ -35,18 +40,11 @@ export default function AppRoutes() {
                 element={<ExamQuestionForm />}
             />
 
+            <Route path="/admin/questions" element={<QuestionList />} />
+            <Route path="/admin/questions/add" element={<QuestionForm />} />
+            <Route path="/admin/questions/edit/:id" element={<QuestionForm />} />
+
             <Route path="*" element={<Navigate to="/" />} />
         </Routes>
     );
-=======
-import { Routes, Route } from 'react-router-dom';
-import Home from '../pages/Home.jsx';
-
-export default function AppRoutes() {
-  return (
-    <Routes>
-      <Route path="/" element={<Home />} />
-    </Routes>
-  );
->>>>>>> e30141b0f7c02f6652414434839d0e2af900159f
 }
