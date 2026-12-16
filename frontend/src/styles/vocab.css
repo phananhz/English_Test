@@ -31,7 +31,15 @@
 .quiz-option.correct { border-color: #16a34a; background: #f0fdf4; }
 .quiz-option.wrong { border-color: #dc2626; background: #fef2f2; }
 
+.term-list { margin-top: 40px; }
+.term-list h2 { font-size: 20px; }
+.term-list ul { list-style: none; margin: 0; padding: 0; }
+.term-row { display: grid; grid-template-columns: 1fr 2fr; gap: 16px; padding: 14px 20px; margin-bottom: 8px; background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); }
+.term-term { font-weight: 600; padding-right: 16px; border-right: 2px solid #e5e7eb; }
+
 @media (max-width: 600px) {
     .vocab-row { grid-template-columns: 1fr auto; }
     .vocab-row span { display: none; }
+    .term-row { grid-template-columns: 1fr; gap: 4px; }
+    .term-term { border-right: none; }
 }

@@ -1,21 +1,28 @@
-// Lưu phiên đăng nhập trong localStorage; api.js đọc 'token' để gửi kèm request
-export const getUser = () => {
+// Lưu phiên đăng nhập trong localStorage của trình duyệt.
+// services/api.js đọc 'token' để tự gửi kèm mỗi request.
+
+// Lấy người dùng đang đăng nhập, chưa đăng nhập thì trả null
+export function getUser() {
     try {
         return JSON.parse(localStorage.getItem('user'));
-    } catch {
-        return null;
+    } catch (error) {
+        return null; // dữ liệu trong localStorage bị hỏng
     }
-};
+}
 
-export const saveLogin = ({ token, user }) => {
-    localStorage.setItem('token', token);
-    localStorage.setItem('user', JSON.stringify(user));
-};
+// Gọi sau khi đăng nhập thành công
+export function saveLogin(data) {
+    localStorage.setItem('token', data.token);
+    localStorage.setItem('user', JSON.stringify(data.user));
+}
 
-export const logout = () => {
+export function logout() {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
-};
+}
 
-// Trang đầu tiên sau khi đăng nhập, theo role
-export const homeOf = user => (user?.role === 'admin' ? '/admin/exams' : '/student');
+// Trang chuyển tới sau khi đăng nhập: admin vào trang quản lý, user vào danh sách đề
+export function homeOf(user) {
+    if (user && user.role === 'admin') return '/admin/exams';
+    return '/student';
+}

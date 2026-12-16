@@ -2,10 +2,15 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { getUser, logout } from '../../utils/auth';
 import './Header.css';
 
+// Thanh đầu trang: hiện link theo role và nút đăng xuất
 export default function Header() {
-    useLocation(); // vẽ lại khi đổi trang để cập nhật trạng thái đăng nhập
+    // Gọi useLocation để Header vẽ lại mỗi khi đổi trang,
+    // nhờ vậy đăng nhập / đăng xuất xong thì thanh đầu trang cập nhật theo
+    useLocation();
     const navigate = useNavigate();
     const user = getUser();
+    const isAdmin = user && user.role === 'admin';
+    const isStudent = user && user.role === 'user';
 
     const handleLogout = () => {
         logout();
@@ -16,8 +21,8 @@ export default function Header() {
         <header className="app-header">
             <nav>
                 <Link to="/">English Quiz</Link>
-                {user?.role === 'admin' && <Link to="/admin/exams">Quản lý đề thi</Link>}
-                {user?.role === 'user' && <Link to="/student">Đề thi</Link>}
+                {isAdmin && <Link to="/admin/exams">Quản lý đề thi</Link>}
+                {isStudent && <Link to="/student">Đề thi</Link>}
                 {user && <Link to="/vocab">Học từ vựng</Link>}
             </nav>
 

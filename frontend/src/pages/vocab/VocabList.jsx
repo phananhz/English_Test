@@ -4,8 +4,10 @@ import api from '../../services/api';
 import { getUser } from '../../utils/auth';
 import '../../styles/vocab.css';
 
+// Danh sách học phần. Ai cũng học được, chỉ admin thấy nút tạo / sửa / xóa
 export default function VocabList() {
-    const isAdmin = getUser()?.role === 'admin';
+    const user = getUser();
+    const isAdmin = user && user.role === 'admin';
     const [sets, setSets] = useState([]);
     const [error, setError] = useState('');
 
@@ -18,6 +20,7 @@ export default function VocabList() {
         }
     };
 
+    // Tải danh sách 1 lần khi mở trang
     useEffect(() => {
         getSets();
     }, []);
@@ -27,7 +30,7 @@ export default function VocabList() {
 
         try {
             await api.delete(`/vocab-sets/${set._id}`);
-            getSets();
+            getSets(); // tải lại danh sách sau khi xóa
         } catch (err) {
             setError(err.response?.data?.message || 'Xóa học phần thất bại');
         }

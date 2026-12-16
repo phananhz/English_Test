@@ -11,7 +11,8 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// Token hết hạn hoặc sai: xóa phiên và về trang đăng nhập (JWT không có refresh token)
+// Token hết hạn hoặc sai: xóa phiên và về trang đăng nhập.
+// Chỉ xét request có gửi token, để lỗi "sai mật khẩu" ở trang đăng nhập không bị chuyển trang.
 api.interceptors.response.use(null, (error) => {
   if (error.response?.status === 401 && error.config.headers.Authorization) {
     logout();

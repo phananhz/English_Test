@@ -1,23 +1,31 @@
 const jwt = require('jsonwebtoken');
 
-// Đọc JWT từ header "Authorization: Bearer <token>", gắn req.user = { userId, role }
+// Middleware 1: kiểm tra người dùng đã đăng nhập chưa.
+// Frontend gửi token trong header: Authorization: Bearer <token>
 const verifyToken = (req, res, next) => {
-    const [type, token] = (req.headers.authorization || '').split(' ');
+    const authHeader = req.headers.authorization;
 
-    if (type !== 'Bearer' || !token) {
+    // Không có header hoặc header không bắt đầu bằng "Bearer " => chưa đăng nhập
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
         return res.status(401).json({ message: 'Missing token' });
     }
 
+    // "Bearer abc.def.ghi" => lấy phần sau dấu cách: "abc.def.ghi"
+    const token = authHeader.split(' ')[1];
+
     try {
-        const { userId, role } = jwt.verify(token, process.env.JWT_SECRET);
-        req.user = { userId, role };
+        // jwt.verify báo lỗi nếu token sai chữ ký hoặc đã hết hạn
+        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+        // Gắn thông tin người dùng vào req để các hàm phía sau dùng
+        req.user = { userId: decoded.userId, role: decoded.role };
         next();
-    } catch {
-        res.status(401).json({ message: 'Invalid or expired token' });
+    } catch (error) {
+        return res.status(401).json({ message: 'Invalid or expired token' });
     }
 };
 
-// Dùng sau verifyToken
+// Middleware 2: chỉ cho admin đi tiếp. Phải đặt sau verifyToken (cần req.user).
 const isAdmin = (req, res, next) => {
     if (req.user.role !== 'admin') {
         return res.status(403).json({ message: 'Admin only' });
