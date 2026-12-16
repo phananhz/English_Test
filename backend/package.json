@@ -4,7 +4,9 @@
   "description": "RESTFul API Application - Given",
   "main": "server.js",
   "scripts": {
-    "start": "nodemon server"
+    "start": "nodemon server",
+    "test": "node --test",
+    "seed:admin": "node seed/create-admin.js"
   },
   "keywords": [
     "nodejs",
